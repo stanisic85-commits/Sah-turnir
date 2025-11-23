@@ -1,0 +1,242 @@
+import zipfile
+
+# HTML content
+html_content = """<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Šahovski Turnir</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to right, #f0f4f8, #d9e2ec);
+        }
+        header {
+            background-color: #222;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .header-content h1 {
+            font-size: 48px;
+            margin: 0;
+            text-shadow: 2px 2px 5px black;
+        }
+        .header-content p {
+            font-size: 18px;
+            margin: 10px 0 0;
+            text-shadow: 1px 1px 3px black;
+        }
+        .chess-figures {
+            margin-top: 20px;
+        }
+        .chess-figures img {
+            width: 60px;
+            margin: 0 10px;
+            filter: drop-shadow(2px 2px 4px black);
+        }
+        nav {
+            background: #333;
+            padding: 10px;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-top: 0;
+        }
+        input, textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #222;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #444;
+        }
+        .gallery img {
+            width: 100%;
+            max-width: 200px;
+            margin: 10px;
+            border-radius: 8px;
+        }
+        #admin-panel {
+            display: none;
+        }
+        #info-poruka {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            display: none;
+        }
+        #naslovna-info {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #ffffffbb;
+            border-radius: 8px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #naslovna-info p {
+            font-size: 18px;
+            margin: 0;
+        }
+        .editable {
+            outline: 2px dashed #888;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content editable" contenteditable="true">
+        <h1>Šahovski Turnir</h1>
+        <p>Prijave, raspored i rezultati</p>
+    </div>
+    <div class="chess-figures">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg" alt="Kralj">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg" alt="Kraljica">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg" alt="Skakač">
+    </div>
+</header>
+
+<nav>
+    <a href="#naslovna-info">Naslovna</a>
+    <a href="#pravila">Pravila</a>
+    <a href="#prijava">Prijava</a>
+    <a href="#tablice">Tablice</a>
+    <a href="#galerija">Galerija</a>
+    <a href="#admin-panel">Admin</a>
+</nav>
+
+<div id="naslovna-info" class="editable" contenteditable="true">
+    <p>Dobrodošli na Šahovski Turnir! Ovo je mjesto gdje se okupljaju svi ljubitelji šaha kako bi se natjecali i uživali u igri. Na stranici možete pronaći informacije o turniru, pravila, prijaviti se kao natjecatelj i pratiti rezultate. Sve dodatne informacije pred turnir bit će objavljene ovdje.</p>
+</div>
+
+<div class="container editable" id="pravila" contenteditable="true">
+    <h2>Pravila turnira</h2>
+    <p>Pravila će biti objavljena uskoro. Sve dodatne informacije pred turnir možete pronaći ovdje.</p>
+</div>
+
+<div class="container editable" id="prijava" contenteditable="true">
+    <h2>Prijava natjecatelja</h2>
+    <form id="prijava-form">
+        <label>Ime i prezime:</label>
+        <input type="text" id="ime" placeholder="Unesite ime i prezime" required />
+
+        <label>E-mail:</label>
+        <input type="email" id="email" placeholder="Unesite e-mail" required />
+
+        <label>Napomena:</label>
+        <textarea id="napomena" placeholder="(Opcionalno)"></textarea>
+
+        <button type="submit">Pošalji prijavu</button>
+    </form>
+    <div id="info-poruka">Prijava uspješno poslana! Sve dodatne informacije će biti objavljene na ovoj stranici.</div>
+</div>
+
+<div class="container editable" id="tablice" contenteditable="true">
+    <h2>Turnirske tablice</h2>
+    <ul id="lista-prijava"></ul>
+</div>
+
+<div class="container editable" id="galerija" contenteditable="true">
+    <h2>Galerija slika</h2>
+    <div class="gallery">
+        <p>Slike će biti objavljene nakon turnira.</p>
+    </div>
+</div>
+
+<div class="container" id="admin-panel">
+    <h2>Admin Panel</h2>
+    <label>Dodaj igrača:</label>
+    <input type="text" id="admin-ime" placeholder="Ime i prezime">
+    <button id="dodaj-igraca">Dodaj</button>
+</div>
+
+<script>
+let admin = prompt("Unesite lozinku za admin panel:");
+if(admin === "tajna123"){
+    document.getElementById('admin-panel').style.display = 'block';
+}
+
+let prijave = [];
+
+document.getElementById('prijava-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    let ime = document.getElementById('ime').value;
+    let email = document.getElementById('email').value;
+    let napomena = document.getElementById('napomena').value;
+    let unos = ime + ' (' + email + ') ' + napomena;
+    prijave.push(unos);
+    updateLista();
+
+    let poruka = document.getElementById('info-poruka');
+    poruka.style.display = 'block';
+    setTimeout(() => { poruka.style.display = 'none'; }, 5000);
+
+    this.reset();
+});
+
+document.getElementById('dodaj-igraca').addEventListener('click', function(){
+    let ime = document.getElementById('admin-ime').value;
+    if(ime){
+        prijave.push(ime + ' (manual)');
+        updateLista();
+        document.getElementById('admin-ime').value = '';
+    }
+});
+
+function updateLista(){
+    let ul = document.getElementById('lista-prijava');
+    ul.innerHTML = '';
+    prijave.forEach(function(p){
+        let li = document.createElement('li');
+        li.textContent = p;
+        ul.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>"""
+
+# Create a zip file containing index.html
+zip_path = "/mnt/data/Sah_Turnir_Web.zip"
+with zipfile.ZipFile(zip_path, 'w') as zipf:
+    zipf.writestr("index.html", html_content)
+
+zip_path
